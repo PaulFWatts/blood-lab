@@ -1,0 +1,24 @@
+# Blood store & build artifacts
+.blood/
+*.exe
+*.dll
+*.dylib
+*.so
+*.a
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+*.wasm
+out/
+dist/
+target/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/

@@ -1,0 +1,17 @@
+namespace hello_world
+
+test "greet formats a name" {
+    assert greet("Blood") == "hello, Blood!\n"
+}
+
+test "greet falls back to world on blank input" {
+    assert greet("") == "hello, world!\n"
+    assert greet("   ") == "hello, world!\n"
+}
+
+test "say_hello writes to captured stdout" {
+    provide { std.sys.Stdio.Capture } {
+        say_hello("lab")?
+        assert std.sys.Stdio.Capture.stdout_text()? == "hello, lab!\n"
+    }
+}

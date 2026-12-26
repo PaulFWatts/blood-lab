@@ -1,0 +1,20 @@
+/// First Blood lab: pure greeting logic separated from `Stdio` and `Env` effects.
+namespace hello_world
+
+/// Builds a greeting line for `name`, falling back to `"world"` when empty.
+pub fn greet(name: str) -> str {
+    let trimmed = name.trim()
+    let target = if trimmed.is_empty() { "world" } else { trimmed }
+    "hello, $target!\n"
+}
+
+/// Writes the greeting for `name` to standard output.
+pub fn say_hello(name: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(greet(name))?
+}
+
+/// Program entry point: greets the first CLI argument, or `"world"` if omitted.
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let target = std.sys.Env.arg(0) ?? "world"
+    say_hello(target)?
+}
