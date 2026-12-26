@@ -34,7 +34,8 @@ blood run -- Blood
 
 | Path | Description |
 | --- | --- |
-| [LEARNING_PLAN.md](LEARNING_PLAN.md) | Tickable progressive curriculum covering Blood from basics through concurrency, `pkg/*`, perf, FFI, and Wasm |
+| [LEARNING_PLAN.md](LEARNING_PLAN.md) | Tickable progressive curriculum combining [Bloodletter](https://bloodletter.vibes.dev/) lessons with local `blood-lab` projects |
+| [docs/](docs/README.md) | Offline reference documentation: full [Bloodletter Manual](docs/bloodletter/README.md) (63 lessons, 12 stdlib pages, programs & editors) + all 15 [Blood Official Guides](docs/blood-guides/README.md) |
 | [AGENTS.md](AGENTS.md) | Conventions and workflow rules for AI coding agents working in this lab |
 | [01-hello-world/](01-hello-world/README.md) | First standalone Blood program: CLI arg greeting, `std.sys.Stdio`, and `Stdio.Capture` tests |
 
@@ -54,6 +55,8 @@ blood guide std             # Compact typed stdlib reference card
 blood update                # Update to the latest Blood release
 ```
 
-## License
+## Acknowledgements & Licenses
 
-[MIT](LICENSE)
+- This repository's own lab code and notes are licensed under the [MIT License](LICENSE).
+- **[Bloodletter](https://bloodletter.vibes.dev/)** ([aewing/bloodletter](https://github.com/aewing/bloodletter)): Offline manual, 63 lesson reference chapters, and standard library reference in [docs/bloodletter/](docs/bloodletter/README.md) are adapted from Bloodletter — Copyright (c) 2026 Bloodletter contributors, [MIT License](docs/bloodletter/LICENSE).
+- **[Blood](https://github.com/anomalyco/blood)** ([blood-lang.org](https://blood-lang.org/)): Official built-in `blood guide` documentation in [docs/blood-guides/](docs/blood-guides/README.md) is exported from Blood `v0.0.23` — Copyright (c) 2026 Anomaly, [MIT License](docs/blood-guides/LICENSE).
