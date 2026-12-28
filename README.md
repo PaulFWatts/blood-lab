@@ -38,6 +38,7 @@ blood run -- Blood
 | [docs/](docs/README.md) | Offline reference documentation: full [Bloodletter Manual](docs/bloodletter/README.md) (63 lessons, 12 stdlib pages, programs & editors) + all 15 [Blood Official Guides](docs/blood-guides/README.md) |
 | [AGENTS.md](AGENTS.md) | Conventions and workflow rules for AI coding agents working in this lab |
 | [01-hello-world/](01-hello-world/README.md) | First standalone Blood program: CLI arg greeting, `std.sys.Stdio`, and `Stdio.Capture` tests |
+| [02-wasm-hello-gui/](02-wasm-hello-gui/README.md) | Modern browser GUI powered by Blood compiled to WebAssembly (`wasm32-unknown-unknown`, `@export`, `std.hot`, `std.json`) |
 
 ## Everyday Blood commands
 

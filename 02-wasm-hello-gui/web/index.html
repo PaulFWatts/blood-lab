@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const stored = localStorage.getItem("color-scheme");
+        if (stored === "light" || stored === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch {}
+    </script>
+    <title>Blood WASM — Hello World Studio</title>
+    <meta
+      name="description"
+      content="Modern browser GUI powered by Blood compiled to WebAssembly (wasm32-unknown-unknown)."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path
+                d="M12 2.75C12 2.75 5.25 10.1 5.25 14.5a6.75 6.75 0 1 0 13.5 0C18.75 10.1 12 2.75 12 2.75Z"
+                fill="currentColor"
+              />
+              <path
+                d="M9.75 15.25a2.5 2.5 0 0 0 2.5 2.5"
+                stroke="white"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                opacity="0.7"
+              />
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <h1>Blood WASM</h1>
+            <p>Hello World Studio · <code>wasm32-unknown-unknown</code></p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="status-pill" id="wasm-status" data-state="loading" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="wasm-status-text">Loading Blood WASM…</span>
+          </div>
+
+          <button
+            type="button"
+            class="icon-button theme-toggle"
+            id="theme-toggle"
+            aria-label="Toggle color theme"
+            title="Toggle color theme"
+          >
+            <span class="theme-option theme-option--to-dark">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke-linejoin="round" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+            <span class="theme-option theme-option--to-light">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.25" />
+                <path d="M12 2.5v2.25M12 19.25v2.25M4.75 12H2.5M21.5 12h-2.25M5.9 5.9l-1.6-1.6M19.7 19.7l-1.6-1.6M18.1 5.9l1.6-1.6M4.3 19.7l1.6-1.6" stroke-linecap="round" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <div class="error-banner" id="error-banner" hidden role="alert"></div>
+
+      <main class="layout">
+        <section class="card stage-card" aria-label="Live greeting output">
+          <div class="stage-meta">
+            <span class="eyebrow">Live Blood Output</span>
+            <span class="style-chip" id="style-chip">Friendly</span>
+          </div>
+
+          <output class="greeting-display" id="greeting-output" for="name-input" aria-live="polite">
+            Hello, World! ✨
+          </output>
+          <p class="greeting-subtitle" id="greeting-subtitle">
+            Warm default greeting rendered by Blood in WebAssembly.
+          </p>
+
+          <dl class="metrics-grid" aria-label="UTF-8 and WASM metrics">
+            <div class="metric">
+              <dt>Characters</dt>
+              <dd id="metric-chars">—</dd>
+            </div>
+            <div class="metric">
+              <dt>UTF-8 Bytes</dt>
+              <dd id="metric-bytes">—</dd>
+            </div>
+            <div class="metric">
+              <dt>Words</dt>
+              <dd id="metric-words">—</dd>
+            </div>
+            <div class="metric">
+              <dt>Saved in Blood</dt>
+              <dd id="metric-total">0</dd>
+            </div>
+            <div class="metric">
+              <dt>WASM Call</dt>
+              <dd id="metric-rtt">—</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card controls-card" aria-label="Greeting controls">
+          <form id="greeting-form" novalidate>
+            <div class="field-group">
+              <div class="field-header">
+                <label class="field-label" for="name-input">Who should Blood greet?</label>
+                <span class="field-hint">Updates live via <code>app_preview</code></span>
+              </div>
+              <input
+                id="name-input"
+                name="name"
+                type="text"
+                class="text-input"
+                value="World"
+                placeholder="Enter a name (blank falls back to World)"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="80"
+              />
+              <div class="preset-row" aria-label="Quick presets">
+                <button type="button" class="chip-button" data-preset="World">World</button>
+                <button type="button" class="chip-button" data-preset="Blood">Blood</button>
+                <button type="button" class="chip-button" data-preset="WebAssembly">WebAssembly</button>
+                <button type="button" class="chip-button" data-preset="世界 🌍">世界 🌍</button>
+              </div>
+            </div>
+
+            <fieldset class="field-group">
+              <legend class="field-label">Greeting Style</legend>
+              <div class="segmented-grid">
+                <label class="segment">
+                  <input type="radio" name="style" value="Friendly" checked />
+                  <span>Friendly</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="style" value="Formal" />
+                  <span>Formal</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="style" value="Enthusiastic" />
+                  <span>Enthusiastic</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="style" value="Pirate" />
+                  <span>Pirate</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="style" value="Haiku" />
+                  <span>Haiku</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="toggles-row">
+              <label class="toggle-item">
+                <input type="checkbox" id="toggle-sparkle" name="include_sparkle" switch checked />
+                <span>Include emoji</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="toggle-uppercase" name="uppercase" switch />
+                <span>Unicode uppercase</span>
+              </label>
+            </div>
+
+            <div class="action-row">
+              <button type="submit" class="button button--primary" id="greet-button" disabled>
+                Say Hello &amp; Record
+              </button>
+              <button type="button" class="button button--secondary" id="copy-button" disabled>
+                Copy Greeting
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card history-card" aria-label="Session greeting history">
+          <div class="section-header">
+            <div>
+              <h2>Blood State History</h2>
+              <p class="section-subtitle">
+                Stored inside WASM memory via <code>std.hot</code> (newest 8)
+              </p>
+            </div>
+            <button type="button" class="button button--ghost" id="reset-button" disabled>
+              Reset
+            </button>
+          </div>
+
+          <p class="empty-state" id="history-empty">
+            No greetings recorded yet. Click <strong>Say Hello &amp; Record</strong> to persist one in Blood’s WASM state.
+          </p>
+          <ol class="history-list" id="history-list" hidden></ol>
+        </section>
+
+        <details class="card inspector-card">
+          <summary class="inspector-summary">
+            <span>WASM Bridge Inspector</span>
+            <span class="inspector-meta" id="wasm-meta">Waiting for module…</span>
+          </summary>
+
+          <div class="inspector-body">
+            <div class="inspector-section">
+              <h3>Exported WASM Symbols</h3>
+              <ul class="symbol-list" id="symbol-list"></ul>
+            </div>
+
+            <div class="inspector-grid">
+              <div class="inspector-section">
+                <h3>Last JSON Request (JS → Blood)</h3>
+                <pre class="code-box"><code id="debug-request">{}</code></pre>
+              </div>
+              <div class="inspector-section">
+                <h3>Last JSON Snapshot (Blood → JS)</h3>
+                <pre class="code-box"><code id="debug-response">{}</code></pre>
+              </div>
+            </div>
+          </div>
+        </details>
+      </main>
+    </div>
+  </body>
+</html>

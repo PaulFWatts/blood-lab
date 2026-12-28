@@ -1,0 +1,298 @@
+/// WebAssembly Hello World GUI backend written in Blood.
+///
+/// Pure greeting logic and stateful history live in Blood and are exposed to
+/// the browser over the WebAssembly C ABI (`@export`) using JSON payloads and
+/// an opaque `std.hot` handle (no `std.Unsafe`, no mutable globals).
+namespace wasm_hello_gui
+
+priv const MAX_HISTORY: u64 = 8
+
+/// Greeting tone selected from the browser GUI.
+@derive(Copy, Eq, Show, std.Json)
+pub enum GreetingStyle {
+    Friendly
+    Formal
+    Enthusiastic
+    Pirate
+    Haiku
+}
+
+/// Request payload sent from JavaScript into Blood WASM as UTF-8 JSON.
+@derive(Eq, std.Json)
+pub struct GreetingRequest {
+    pub name: str
+    pub style: GreetingStyle = .Friendly
+    pub uppercase: bool = false
+    pub include_sparkle: bool = true
+}
+
+/// Single recorded greeting stored inside Blood's stateful session history.
+@derive(Eq, std.Json)
+pub struct GreetingEntry {
+    pub id: u64
+    pub greeting: str
+    pub target: str
+    pub style_label: str
+    pub char_count: u64
+    pub byte_count: u64
+    pub word_count: u64
+}
+
+/// Full UI snapshot returned from Blood WASM to the browser as UTF-8 JSON.
+@derive(Eq, std.Json)
+pub struct AppSnapshot {
+    pub greeting: str
+    pub subtitle: str
+    pub target: str
+    pub style_label: str
+    pub char_count: u64
+    pub byte_count: u64
+    pub word_count: u64
+    pub total_greetings: u64
+    pub history: Vec<GreetingEntry>
+}
+
+/// Session state kept alive across WASM calls behind a `std.hot` handle.
+pub struct AppState {
+    pub total_greetings: u64 = 0
+    pub history: Vec<GreetingEntry> = []
+}
+
+/// Normalizes a user-supplied name, falling back to `"World"` when blank.
+pub fn normalize_target(name: str) -> str {
+    let trimmed = name.trim()
+    if trimmed.is_empty() { "World" } else { trimmed }
+}
+
+/// Human-readable label for a `GreetingStyle`.
+pub fn style_label(style: GreetingStyle) -> str {
+    match style {
+        .Friendly => "Friendly"
+        .Formal => "Formal"
+        .Enthusiastic => "Enthusiastic"
+        .Pirate => "Pirate"
+        .Haiku => "Haiku"
+    }
+}
+
+/// Subtitle describing the selected style for the UI card.
+pub fn style_subtitle(style: GreetingStyle) -> str {
+    match style {
+        .Friendly => "Warm default greeting rendered by Blood in WebAssembly."
+        .Formal => "Polished salutation formatted inside your browser's WASM sandbox."
+        .Enthusiastic => "High-energy hello computed with zero server round-trips."
+        .Pirate => "Nautical dispatch compiled from Blood to wasm32."
+        .Haiku => "Three-line poetic greeting with UTF-8 metrics from Blood."
+    }
+}
+
+/// Formats the greeting text for `req`.
+pub fn format_greeting(req: GreetingRequest) -> str {
+    let target = normalize_target(req.name)
+    let raw = match req.style {
+        .Friendly => if req.include_sparkle {
+            "Hello, $target! ✨"
+        } else {
+            "Hello, $target!"
+        }
+        .Formal => "Good day, $target. Welcome to Blood on WebAssembly."
+        .Enthusiastic => if req.include_sparkle {
+            "Hey $target — welcome to Blood WASM! 🚀"
+        } else {
+            "Hey $target — welcome to Blood WASM!"
+        }
+        .Pirate => if req.include_sparkle {
+            "Ahoy, $target! Smooth sailing on wasm32! ⚓"
+        } else {
+            "Ahoy, $target! Smooth sailing on wasm32!"
+        }
+        .Haiku => "Hello, $target\nCompiled Blood runs in browser\nFast, clean WebAssembly"
+    }
+    if req.uppercase { std.text.upper(raw) } else { raw }
+}
+
+/// Counts whitespace-separated words in `s`.
+pub fn count_words(s: str) -> u64 {
+    let words: u64 = 0
+    let in_word = false
+    for c in s.chars() {
+        let ws = std.text.is_whitespace(c)
+        if ws {
+            in_word = false
+        } else if !in_word {
+            words += 1
+            in_word = true
+        }
+    }
+    words
+}
+
+/// Clones the history list so snapshots remain independent of `AppState`.
+priv fn clone_history(items: Vec<GreetingEntry>) -> Vec<GreetingEntry> {
+    let out: Vec<GreetingEntry> = Vec.with_capacity(items.len())
+    for i in 0..items.len() {
+        if items.get_cloned(i) is .Some(entry) {
+            out.push(move entry)
+        }
+    }
+    out
+}
+
+/// Builds a live snapshot for `req` without modifying `state`.
+pub fn build_snapshot(state: AppState, req: GreetingRequest) -> AppSnapshot {
+    let target = normalize_target(req.name)
+    let greeting = format_greeting(req)
+    let chars = std.text.char_count(greeting)
+    let bytes = greeting.len()
+    let words = count_words(greeting)
+    AppSnapshot {
+        greeting: move greeting
+        subtitle: style_subtitle(req.style)
+        target: move target
+        style_label: style_label(req.style)
+        char_count: chars
+        byte_count: bytes
+        word_count: words
+        total_greetings: state.total_greetings
+        history: clone_history(state.history)
+    }
+}
+
+/// Records `req` in `state`'s bounded history (newest first) and returns a snapshot.
+pub fn record_greeting(mut state: AppState, req: GreetingRequest) -> AppSnapshot {
+    let target = normalize_target(req.name)
+    let greeting = format_greeting(req)
+    let label = style_label(req.style)
+    let chars = std.text.char_count(greeting)
+    let bytes = greeting.len()
+    let words = count_words(greeting)
+
+    state.total_greetings += 1
+    let entry = GreetingEntry {
+        id: state.total_greetings
+        greeting: greeting.clone()
+        target: target.clone()
+        style_label: label.clone()
+        char_count: chars
+        byte_count: bytes
+        word_count: words
+    }
+
+    let next_history: Vec<GreetingEntry> = Vec.with_capacity(MAX_HISTORY)
+    next_history.push(move entry)
+    let keep = if state.history.len() + 1 > MAX_HISTORY {
+        MAX_HISTORY - 1
+    } else {
+        state.history.len()
+    }
+    for i in 0..keep {
+        if state.history.get_cloned(i) is .Some(prev) {
+            next_history.push(move prev)
+        }
+    }
+    state.history = move next_history
+
+    AppSnapshot {
+        greeting: move greeting
+        subtitle: style_subtitle(req.style)
+        target: move target
+        style_label: move label
+        char_count: chars
+        byte_count: bytes
+        word_count: words
+        total_greetings: state.total_greetings
+        history: clone_history(state.history)
+    }
+}
+
+/// Clears session history and resets the counter.
+pub fn reset_state(mut state: AppState) -> AppSnapshot {
+    state.total_greetings = 0
+    state.history.clear()
+    let default_req = GreetingRequest { name: "World" }
+    build_snapshot(state, default_req)
+}
+
+/// Copies a UTF-8 string into a caller-provided buffer.
+/// Returns byte count written, or `-3` if `out` is too small.
+priv fn write_utf8_out(text: str, mut out: [u8]) -> i32 {
+    let len = text.len()
+    if len > out.len() {
+        return -3
+    }
+    for i in 0..len {
+        out[i] = text.byte(i)
+    }
+    len.to_i32()
+}
+
+/// Allocates a new `AppState` inside Blood and returns an opaque handle (`0` on failure).
+@export("app_init")
+pub fn app_init() -> u64 {
+    match std.hot.try_box_new(AppState {}) {
+        .Ok(handle) => handle
+        .Err(_) => 0
+    }
+}
+
+/// Frees an `AppState` handle (`1` on success, `0` if invalid).
+@export("app_destroy")
+pub fn app_destroy(handle: u64) -> u32 {
+    if std.hot.try_box_drop<AppState>(handle) { 1 } else { 0 }
+}
+
+/// Renders a live greeting preview into `out` as UTF-8 JSON without recording history.
+/// Returns bytes written (`>= 0`), `-1` invalid handle, `-2` invalid JSON, `-3` buffer too small.
+@export("app_preview")
+pub fn app_preview(handle: u64, req_json: [u8], mut out: [u8]) -> i32 {
+    let req = try {
+        std.json.decode_bytes<GreetingRequest>(req_json)?
+    } catch {
+        std.json.Bad { .. } => return -2
+    }
+    let encoded = std.hot.try_with_box<AppState, str>(handle) { state =>
+        std.json.encode(build_snapshot(state, req))
+    }
+    match encoded {
+        .Some(json) => write_utf8_out(json, mut out)
+        .None => -1
+    }
+}
+
+/// Records a greeting in Blood's session state and writes the updated snapshot JSON into `out`.
+/// Returns bytes written (`>= 0`), `-1` invalid handle, `-2` invalid JSON, `-3` buffer too small.
+@export("app_greet")
+pub fn app_greet(handle: u64, req_json: [u8], mut out: [u8]) -> i32 {
+    let req = try {
+        std.json.decode_bytes<GreetingRequest>(req_json)?
+    } catch {
+        std.json.Bad { .. } => return -2
+    }
+    let encoded = std.hot.try_with_box_mut<AppState, str>(handle) { mut state =>
+        std.json.encode(record_greeting(mut state, req))
+    }
+    match encoded {
+        .Some(json) => write_utf8_out(json, mut out)
+        .None => -1
+    }
+}
+
+/// Resets Blood's session state and writes the clean snapshot JSON into `out`.
+/// Returns bytes written (`>= 0`), `-1` invalid handle, `-3` buffer too small.
+@export("app_reset")
+pub fn app_reset(handle: u64, mut out: [u8]) -> i32 {
+    let encoded = std.hot.try_with_box_mut<AppState, str>(handle) { mut state =>
+        std.json.encode(reset_state(mut state))
+    }
+    match encoded {
+        .Some(json) => write_utf8_out(json, mut out)
+        .None => -1
+    }
+}
+
+/// Optional native CLI entry point so `blood run -- [NAME]` also works locally.
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let name = std.sys.Env.arg(0) ?? "World"
+    let greeting = format_greeting(GreetingRequest { name: move name })
+    std.sys.Stdio.write_out("$greeting\n")?
+}

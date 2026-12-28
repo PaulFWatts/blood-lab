@@ -1,0 +1,9 @@
+Package {
+    name: "wasm_hello_gui"
+    version: "0.1.0"
+    entry: "wasm_hello_gui.main"
+    caps: [.Env, .Stdio]
+    ffi: Ffi {
+        symbols: ["app_*"]
+    }
+}

@@ -1,0 +1,125 @@
+namespace wasm_hello_gui
+
+test "normalize_target trims input and falls back to World" {
+    assert normalize_target("  Blood  ") == "Blood"
+    assert normalize_target("") == "World"
+    assert normalize_target("   \t\n  ") == "World"
+}
+
+test "format_greeting supports styles, sparkle toggle, and uppercase" {
+    let friendly = format_greeting(GreetingRequest {
+        name: "Blood"
+        style: .Friendly
+        uppercase: false
+        include_sparkle: false
+    })
+    assert friendly == "Hello, Blood!"
+
+    let upper = format_greeting(GreetingRequest {
+        name: "wasm"
+        style: .Formal
+        uppercase: true
+        include_sparkle: false
+    })
+    assert upper == "GOOD DAY, WASM. WELCOME TO BLOOD ON WEBASSEMBLY."
+}
+
+test "count_words and UTF-8 char vs byte metrics work on multibyte text" {
+    let req = GreetingRequest {
+        name: "世界 🌍"
+        style: .Friendly
+        uppercase: false
+        include_sparkle: true
+    }
+    let snap = build_snapshot(AppState {}, req)
+    assert snap.target == "世界 🌍"
+    assert snap.word_count == 4
+    assert snap.byte_count > snap.char_count
+}
+
+test "record_greeting tracks count and caps history to newest 8 entries" {
+    let state = AppState {}
+    for i in 1..=10 {
+        let _ = record_greeting(mut state, GreetingRequest {
+            name: "User $i"
+            style: .Friendly
+        })
+    }
+    assert state.total_greetings == 10
+    assert state.history.len() == 8
+    if state.history.get_cloned(0) is .Some(newest) {
+        assert newest.id == 10
+        assert newest.target == "User 10"
+    } else {
+        assert false
+    }
+    if state.history.get_cloned(7) is .Some(oldest_kept) {
+        assert oldest_kept.id == 3
+    } else {
+        assert false
+    }
+}
+
+test "WASM C-ABI exports round-trip JSON through std.hot state handle" {
+    let handle = app_init()
+    assert handle != 0
+
+    let req_str = std.json.encode(GreetingRequest {
+        name: "Browser"
+        style: .Enthusiastic
+        uppercase: false
+        include_sparkle: false
+    })
+    let req_bytes = std.bytes.of_str(req_str)
+    let out = Vec.filled<u8>(4096, 0)
+
+    // Live preview should not increment total_greetings.
+    let preview_n = app_preview(handle, req_bytes, mut out)
+    assert preview_n > 0
+    let preview_json = std.text.from_utf8_slice(out.slice(0, preview_n.to_u64()))?
+    let preview_snap = std.json.decode<AppSnapshot>(preview_json)?
+    assert preview_snap.total_greetings == 0
+    assert preview_snap.greeting == "Hey Browser — welcome to Blood WASM!"
+
+    // Recording a greeting updates state and persists across calls.
+    let greet_n = app_greet(handle, req_bytes, mut out)
+    assert greet_n > 0
+    let greet_json = std.text.from_utf8_slice(out.slice(0, greet_n.to_u64()))?
+    let greet_snap = std.json.decode<AppSnapshot>(greet_json)?
+    assert greet_snap.total_greetings == 1
+    assert greet_snap.history.len() == 1
+
+    // Small buffer reports -3 cleanly instead of trapping.
+    let tiny = Vec.filled<u8>(4, 0)
+    assert app_preview(handle, req_bytes, mut tiny) == -3
+
+    // Invalid JSON reports -2 cleanly.
+    let bad = std.bytes.of_str("{not json")
+    assert app_greet(handle, bad, mut out) == -2
+
+    // Reset clears history back to 0.
+    let reset_n = app_reset(handle, mut out)
+    assert reset_n > 0
+    let reset_json = std.text.from_utf8_slice(out.slice(0, reset_n.to_u64()))?
+    let reset_snap = std.json.decode<AppSnapshot>(reset_json)?
+    assert reset_snap.total_greetings == 0
+    assert reset_snap.history.len() == 0
+
+    assert app_destroy(handle) == 1
+    assert app_destroy(handle) == 0
+}
+
+test "browser JSON wire format decodes GreetingRequest and encodes AppSnapshot" {
+    let raw_browser_json = r#"{"name":"Blood","style":"Pirate","uppercase":false,"include_sparkle":true}"#
+    let req = std.json.decode<GreetingRequest>(raw_browser_json)?
+    assert req.name == "Blood"
+    assert req.style == .Pirate
+    assert !req.uppercase
+    assert req.include_sparkle
+
+    let snap = build_snapshot(AppState {}, req)
+    let encoded = std.json.encode(snap)
+    assert encoded.contains(r#""greeting":"Ahoy, Blood! Smooth sailing on wasm32! ⚓""#)
+    assert encoded.contains(r#""style_label":"Pirate""#)
+    assert encoded.contains(r#""history":[]"#)
+}
