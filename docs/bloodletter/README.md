@@ -1,8 +1,8 @@
 # Bloodletter Manual & Course Reference
 
-Offline Markdown mirror of the [Bloodletter](https://bloodletter.vibes.dev/) manual and all 63 lesson reference chapters (targeting Blood `v0.0.23`).
+Offline Markdown mirror of the [Bloodletter](https://bloodletter.vibes.dev/) manual and all 63 lesson reference chapters (targeting Blood `v0.0.26`).
 
-> **Attribution & License:** All content in this directory is from [Bloodletter](https://bloodletter.vibes.dev/) ([aewing/bloodletter](https://github.com/aewing/bloodletter), commit `3a68ac7`, 2026-12-26), created by the Bloodletter contributors and distributed under the [MIT License](./LICENSE). Bloodletter is an independent, free, open-source course and is not affiliated with Anomaly (the makers of Blood). Interactive compiler-checked exercises and spaced-repetition review are available on [bloodletter.vibes.dev](https://bloodletter.vibes.dev/) or the [Bloodletter Linux desktop app](https://github.com/aewing/bloodletter/releases/latest).
+> **Attribution & License:** All content in this directory is from [Bloodletter](https://bloodletter.vibes.dev/) ([aewing/bloodletter](https://github.com/aewing/bloodletter), commit `924db0f`, 2026-12-30), created by the Bloodletter contributors and distributed under the [MIT License](./LICENSE). Bloodletter is an independent, free, open-source course and is not affiliated with Anomaly (the makers of Blood). Interactive compiler-checked exercises and spaced-repetition review are available on [bloodletter.vibes.dev](https://bloodletter.vibes.dev/) or the [Bloodletter Linux desktop app](https://github.com/aewing/bloodletter/releases/latest).
 
 ## Language (12 chapters · 63 lessons)
 
@@ -23,7 +23,7 @@ Offline Markdown mirror of the [Bloodletter](https://bloodletter.vibes.dev/) man
 
 ## Standard Library Reference (12 pages)
 
-All function signatures below were verified directly against `blood show --sig` on Blood `v0.0.23`.
+All function signatures below were verified directly against `blood show --sig` on Blood `v0.0.26` (see [docs/blood-guides/std.md](../blood-guides/std.md) for the `v0.0.28` stdlib signature card).
 
 | Page | Covered Functions |
 | --- | --- |

@@ -1,13 +1,13 @@
 # Documentation & Reference Library
 
-Offline Blood `v0.0.23` learning and reference documentation included in `blood-lab`.
+Offline Blood `v0.0.28` learning and reference documentation included in `blood-lab`.
 
 ## Collections
 
 | Directory | Contents | Upstream Source & License |
 | --- | --- | --- |
-| [bloodletter/](bloodletter/README.md) | Complete **Bloodletter Manual**: 12 language chapters (63 lessons), 12 standard library reference pages (verified `v0.0.23` signatures), *Making a program*, and *Editors* | [Bloodletter](https://bloodletter.vibes.dev/) ([aewing/bloodletter](https://github.com/aewing/bloodletter), commit `3a68ac7`) · [MIT License](bloodletter/LICENSE) |
-| [blood-guides/](blood-guides/README.md) | All 15 official built-in `blood guide <topic>` reference guides (`language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming`, `traps`, `overview`, `std`) | [Blood](https://github.com/anomalyco/blood) `v0.0.23` by Anomaly · [MIT License](blood-guides/LICENSE) |
+| [bloodletter/](bloodletter/README.md) | Complete **Bloodletter Manual**: 12 language chapters (63 lessons), 12 standard library reference pages, *Making a program*, and *Editors* | [Bloodletter](https://bloodletter.vibes.dev/) ([aewing/bloodletter](https://github.com/aewing/bloodletter), commit `924db0f`, targeting Blood `v0.0.26`) · [MIT License](bloodletter/LICENSE) |
+| [blood-guides/](blood-guides/README.md) | All 16 official built-in `blood guide <topic>` reference guides (`language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming`, `traps`, `upgrading`, `overview`, `std`) | [Blood](https://github.com/anomalyco/blood) `v0.0.28` by Anomaly · [MIT License](blood-guides/LICENSE) |
 
 ## Acknowledgements
 

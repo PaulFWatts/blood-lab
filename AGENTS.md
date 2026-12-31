@@ -4,7 +4,7 @@ Guidance for AI coding agents collaborating with the user in `blood-lab`.
 
 ## Collaboration Style (Hybrid Co-Builder & Guide)
 
-- **Build and scaffold when asked**, keeping each lab focused, readable, and idiomatic for current Blood (`v0.0.23+`).
+- **Build and scaffold when asked**, keeping each lab focused, readable, and idiomatic for current Blood (`v0.0.28+`).
 - **Explain the "why"** behind Blood-specific choices—especially ownership (`mut`/`move`, zero-RC buffers, linear types), effect signatures (`needs`/`fails`/`provide`), capability sandboxing (`caps`), and deterministic/property testing.
 - **Decode compiler diagnostics** clearly when something fails instead of silently working around them, and point to the relevant offline guide (`blood guide <topic>`) when helpful.
 - **Keep `LEARNING_PLAN.md` in sync:** Whenever a lab or milestone is completed and verified, update the matching `- [ ]` checkbox to `- [x]` in `LEARNING_PLAN.md` (and add the new folder to the root `README.md` table).
@@ -35,7 +35,7 @@ Always run commands from inside the target lab folder (`cd NN-lab-name`):
   Plus `blood run` (and `blood build -o ./out/<bin>` if testing binary output—don't commit built binaries; `out/` is gitignored).
 - **No Clang available?** `blood check`, `blood lint`, and `blood test --engine vm` still run.
 
-## Blood `v0.0.23` Rules & Common Traps
+## Blood `v0.0.28` Rules & Common Traps
 
 Always consult the installed Blood skill (`~/.blood/default/share/skill/SKILL.md`) and `blood guide <topic>` (`blood guide list` shows all topics) rather than guessing syntax from Rust/Go/Zig.
 
@@ -51,11 +51,11 @@ Key reminders:
 
 ## Built-In Reference Commands
 
-Use these offline commands whenever checking exact `v0.0.23` APIs:
+Use these offline commands whenever checking exact `v0.0.28` APIs:
 
 ```sh
 blood guide std                      # Everyday stdlib signatures
-blood guide <topic>                  # language, ownership, effects, bytes, packages, concurrency, testing, ui, perf, ffi, style, naming, traps
+blood guide <topic>                  # language, ownership, effects, bytes, packages, concurrency, testing, ui, perf, ffi, style, naming, traps, upgrading
 blood map --sig 'std.text.*'         # Inspect signatures inside a project
 blood show --docs std.sys.Fs.read_text
 ```

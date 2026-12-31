@@ -1,6 +1,6 @@
 # Blood Guide: overview (`overview`)
 
-> **Source & Attribution:** Exported directly from `blood guide overview` in [Blood](https://github.com/anomalyco/blood) `v0.0.23` (also mirrored in [Bloodletter's Manual](https://bloodletter.vibes.dev/#/manual)). Licensed under the [MIT License](./LICENSE).
+> **Source & Attribution:** Exported directly from `blood guide overview` in [Blood](https://github.com/anomalyco/blood) `v0.0.28` (also mirrored in [Bloodletter's Manual](https://bloodletter.vibes.dev/#/manual)). Licensed under the [MIT License](./LICENSE).
 
 ```text
 Blood guide
@@ -31,21 +31,21 @@ test "shapes" {
     assert area(Shape.Dot) == 0
 }
 
-Workflow (--frozen skips sync; test to iterate):
+Workflow (--read-only-store skips sync; test to iterate):
   blood load . bind once
   blood test [-k SUB] [TGT] --show-output,--list,--trace; dbg(x)
   blood check [PATH|SYM...]; blood lint at end
   blood show SYM... --sig,--callers,--expanded
-  blood map [--sig] [PATH|GLOB] tree,deps,hotspots,sigs
+  blood map [--sig] [PATH|GLOB]
 5 core laws:
   1. Ownership: params borrow; mut/move x: T (f(mut x)/f(move x)); `let` is mutable by default (no `let mut`).
   2. Length: .len() not .len.
   3. Failures: fn f() -> T needs { S } fails { E }; ?/??; try { f()? } catch { E{..}=>.. }; tests omit fails.
   4. Effects: provide { std.sys.Host } { .. } at root (std.os.Libc separate).
   5. Syntax: @derive(Copy), continue(..), pub/priv, . not ::, if x is .Some(v), "$x ${e}", tail returns.
-Idioms: std.mem.take/replace(mut x,move v); errdefer (on fail); @ptr FFI slices; std.bytes.validate_utf8 (to_str owns, no .clone()); raw r#"..."#; @overflow(wrap) wrap only.
+Idioms: std.mem.take/replace(mut x,move v); errdefer (on fail); @ptr FFI slices; std.bytes.validate_utf8 (to_str owns, no .clone()); r#"..."#; @overflow(wrap) wrap only.
 CLI: pub fn main() fails { std.sys.IoError, std.Malformed } { provide { std.sys.Host } { let a = std.os.args(); let s = if a.len() > 0 { std.sys.Fs.read_text(a[0])? } else { std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()? }; std.sys.Stdio.write_out(s)? } }
-Run: blood new PATH | blood profile -h | blood guide std | blood guide list
-Stdlib: std(Vec,Map,Set,Option,Result,bytes,text,json,num,math,slice,iter,hash,ord,path,fs_ops,os,sys,time,rand,tasks,test,meta),bind,cli,ws
-Verbs (19): new,pkg,cache,toolchain,update,daemon,lsp,load,check,lint,test,bench,show,build,run,profile,map,guide,rewrite
+Run: blood new PATH | blood pkg search [Q] | blood guide std|upgrading|list
+Stdlib: std(Vec,Map,Set,Option,Result,bytes,text,json,num,math,slice,sort,iter,hash,ord,enc,mime,url,compress,path,fs_ops,os,sys,time,rand,sync,tasks,test,meta),bind,cli,ws
+Verbs (18): new,pkg,cache,toolchain,update,lsp,load,check,lint,test,bench,show,build,run,profile,map,guide,rewrite
 ```

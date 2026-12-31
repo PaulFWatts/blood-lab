@@ -4,11 +4,11 @@ A public playground and structured learning lab for experimenting with the [Bloo
 
 Each experiment lives in its own numbered, standalone Blood package at the repository root (`01-hello-world/`, `02-.../`, etc.) so every lab can be built, tested, and broken independently without affecting the rest of the repo.
 
-> **Pre-alpha note:** Blood is early pre-alpha (`v0.0.23` at the time this lab was initialized) with no backward compatibility before `1.0`. Cryptography and TLS packages in Blood are unaudited and not for production.
+> **Pre-alpha note:** Blood is early pre-alpha (`v0.0.28`) with no backward compatibility before `1.0`. Cryptography and TLS packages in Blood are unaudited and not for production.
 
 ## Prerequisites
 
-- **Blood toolchain** (`v0.0.23+`):
+- **Blood toolchain** (`v0.0.28+`):
   ```sh
   curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh
   export PATH="$HOME/.blood/bin:$PATH"
@@ -35,7 +35,7 @@ blood run -- Blood
 | Path | Description |
 | --- | --- |
 | [LEARNING_PLAN.md](LEARNING_PLAN.md) | Tickable progressive curriculum combining [Bloodletter](https://bloodletter.vibes.dev/) lessons with local `blood-lab` projects |
-| [docs/](docs/README.md) | Offline reference documentation: full [Bloodletter Manual](docs/bloodletter/README.md) (63 lessons, 12 stdlib pages, programs & editors) + all 15 [Blood Official Guides](docs/blood-guides/README.md) |
+| [docs/](docs/README.md) | Offline reference documentation: full [Bloodletter Manual](docs/bloodletter/README.md) (63 lessons, 12 stdlib pages, programs & editors) + all 16 [Blood Official Guides](docs/blood-guides/README.md) |
 | [AGENTS.md](AGENTS.md) | Conventions and workflow rules for AI coding agents working in this lab |
 | [01-hello-world/](01-hello-world/README.md) | First standalone Blood program: CLI arg greeting, `std.sys.Stdio`, and `Stdio.Capture` tests |
 | [02-wasm-hello-gui/](02-wasm-hello-gui/README.md) | Modern browser GUI powered by Blood compiled to WebAssembly (`wasm32-unknown-unknown`, `@export`, `std.hot`, `std.json`) |
@@ -60,4 +60,4 @@ blood update                # Update to the latest Blood release
 
 - This repository's own lab code and notes are licensed under the [MIT License](LICENSE).
 - **[Bloodletter](https://bloodletter.vibes.dev/)** ([aewing/bloodletter](https://github.com/aewing/bloodletter)): Offline manual, 63 lesson reference chapters, and standard library reference in [docs/bloodletter/](docs/bloodletter/README.md) are adapted from Bloodletter — Copyright (c) 2026 Bloodletter contributors, [MIT License](docs/bloodletter/LICENSE).
-- **[Blood](https://github.com/anomalyco/blood)** ([blood-lang.org](https://blood-lang.org/)): Official built-in `blood guide` documentation in [docs/blood-guides/](docs/blood-guides/README.md) is exported from Blood `v0.0.23` — Copyright (c) 2026 Anomaly, [MIT License](docs/blood-guides/LICENSE).
+- **[Blood](https://github.com/anomalyco/blood)** ([blood-lang.org](https://blood-lang.org/)): Official built-in `blood guide` documentation in [docs/blood-guides/](docs/blood-guides/README.md) is exported from Blood `v0.0.28` — Copyright (c) 2026 Anomaly, [MIT License](docs/blood-guides/LICENSE).

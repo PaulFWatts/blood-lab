@@ -1,6 +1,6 @@
 # Native UI and Terminal UI
 
-> **Source & Attribution:** Exported directly from `blood guide ui` in [Blood](https://github.com/anomalyco/blood) `v0.0.23` (also mirrored in [Bloodletter's Manual](https://bloodletter.vibes.dev/#/manual)). Licensed under the [MIT License](./LICENSE).
+> **Source & Attribution:** Exported directly from `blood guide ui` in [Blood](https://github.com/anomalyco/blood) `v0.0.28` (also mirrored in [Bloodletter's Manual](https://bloodletter.vibes.dev/#/manual)). Licensed under the [MIT License](./LICENSE).
 
 `pkg/ui` builds desktop/iOS/Wasm windows; `pkg/tui` is a cell terminal UI over slab-free `pkg/terminal`; both share `pkg/ui/tokens`.
 

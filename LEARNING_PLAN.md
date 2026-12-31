@@ -1,6 +1,6 @@
 # Blood Learning Plan
 
-A hands-on, full-spectrum curriculum for learning [Blood](https://github.com/anomalyco/blood) (`v0.0.23+`) that pairs:
+A hands-on, full-spectrum curriculum for learning [Blood](https://github.com/anomalyco/blood) (`v0.0.28+`) that pairs:
 
 1. **[Bloodletter](https://bloodletter.vibes.dev/)** — an interactive, MIT-licensed course (63 short lessons, 84 compiler-checked exercises, and spaced repetition; offline manual mirrored in [docs/bloodletter/](docs/bloodletter/README.md)).
 2. **Official Blood Guides** — `blood guide <topic>` offline reference docs (mirrored in [docs/blood-guides/](docs/blood-guides/README.md)).
@@ -14,7 +14,7 @@ A hands-on, full-spectrum curriculum for learning [Blood](https://github.com/ano
 
 *Docs: [Bloodletter — Making a program](docs/bloodletter/programs.md) · [Bloodletter — Editors](docs/bloodletter/editors.md) · [Docs Hub](docs/README.md)*
 
-- [x] Install Blood toolchain (`v0.0.23`) and add `~/.blood/bin` to `PATH`
+- [x] Install Blood toolchain (`v0.0.28`) and add `~/.blood/bin` to `PATH`
 - [x] Install native toolchain (`clang` 16+ and `lld`) and verify native `blood test`, `blood run`, `blood build`
 - [x] Create `blood-lab` repo with `README.md`, `AGENTS.md`, and `LEARNING_PLAN.md`
 - [x] Configure Blood IDE extension (`blood lsp` + syntax highlighting) in Antigravity IDE

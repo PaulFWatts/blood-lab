@@ -23,7 +23,7 @@ A modern, interactive Hello World web application whose entire greeting engine, 
 
 ## Prerequisites
 
-1. **Blood toolchain** (`v0.0.23+`, tested on `v0.0.26`): `blood --version`
+1. **Blood toolchain** (`v0.0.28+`): `blood --version`
 2. **Clang 16+** and **`wasm-ld`** (provided by LLVM's `lld` package):
    - **Arch / Omarchy Linux:** `sudo pacman -S lld`
    - **Debian / Ubuntu:** `sudo apt install -y clang lld`
